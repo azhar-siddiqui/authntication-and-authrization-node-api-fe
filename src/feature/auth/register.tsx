@@ -27,12 +27,22 @@ import { useState } from "react"
 import { Controller, useForm } from "react-hook-form"
 import type z from "zod"
 
+import { END_POINTS } from "@/constants"
+import api from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { IconEye } from "@tabler/icons-react"
-import { NavLink } from "react-router"
+import { useMutation } from "@tanstack/react-query"
+import { NavLink, useNavigate } from "react-router"
+import { toast } from "sonner"
 import AuthLayout from "./layout"
 
+async function registerUser(data: z.infer<typeof registerUserFormSchema>) {
+  const response = await api.post(END_POINTS.registerUser, data)
+  return response.data
+}
+
 export default function Register() {
+  const navigate = useNavigate()
   const [showPassword, setShowPassword] = useState(false)
 
   const form = useForm<z.infer<typeof registerUserFormSchema>>({
@@ -44,10 +54,28 @@ export default function Register() {
     },
   })
 
+  const { mutate, isPending } = useMutation({
+    mutationFn: registerUser,
+    onSuccess: (response, variables) => {
+      console.log("✅ Register API Success:", response)
+      toast.success(response.message)
+      form.reset()
+      const email = variables.email
+      navigate(`/register/email-sent-confirmation/${encodeURIComponent(email)}`)
+    },
+    onError: (error: any) => {
+      console.error("❌ Registration failed:", error)
+      toast.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Something went wrong. Please try again."
+      )
+    },
+  })
+
   async function onSubmit(data: z.infer<typeof registerUserFormSchema>) {
     try {
-      console.log(data)
-      form.reset()
+      mutate(data)
     } catch (error) {
       console.error("❌ Failed to send bug report", error)
       // show error message to user
@@ -87,6 +115,7 @@ export default function Register() {
                       placeholder="Jhon Doe"
                       autoComplete="off"
                       autoFocus
+                      disabled={isPending}
                     />
                     {fieldState.invalid && (
                       <FieldError errors={[fieldState.error]} />
@@ -106,6 +135,7 @@ export default function Register() {
                       aria-invalid={fieldState.invalid}
                       placeholder="Jhondoe@example.com"
                       autoComplete="off"
+                      disabled={isPending}
                     />
                     {fieldState.invalid && (
                       <FieldError errors={[fieldState.error]} />
@@ -128,6 +158,7 @@ export default function Register() {
                         placeholder="*****"
                         aria-invalid={fieldState.invalid}
                         type={showPassword ? "text" : "password"}
+                        disabled={isPending}
                       />
                       <InputGroupAddon align="inline-end">
                         <InputGroupButton
@@ -137,7 +168,7 @@ export default function Register() {
                           onClick={() => {
                             setShowPassword(!showPassword)
                           }}
-                          aria-label={`Remove email`}
+                          aria-label="Remove email"
                         >
                           <IconEye />
                         </InputGroupButton>
@@ -158,10 +189,11 @@ export default function Register() {
               type="button"
               variant="outline"
               onClick={() => form.reset()}
+              disabled={isPending}
             >
               Reset
             </Button>
-            <Button type="submit" form="form-rhf-demo">
+            <Button type="submit" form="form-rhf-demo" disabled={isPending}>
               Submit
             </Button>
           </Field>

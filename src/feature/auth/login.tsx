@@ -29,6 +29,7 @@ import { useState } from "react"
 import { Controller, useForm } from "react-hook-form"
 import type z from "zod"
 
+import Counter from "@/components/counter"
 import { END_POINTS } from "@/constants"
 import api from "@/lib/api"
 import { cn } from "@/lib/utils"
@@ -83,99 +84,102 @@ export default function Login() {
 
   return (
     <AuthLayout>
-      <Card className="w-full sm:max-w-md">
-        <CardHeader>
-          <CardTitle>Login </CardTitle>
-          <CardDescription>Help us to Identify you.</CardDescription>
-          <CardAction>
-            <NavLink
-              to="/register"
-              className={cn(buttonVariants({ variant: "link" }))}
-            >
-              Sign Up
-            </NavLink>
-          </CardAction>
-        </CardHeader>
-        <CardContent>
-          <form id="form-login" onSubmit={form.handleSubmit(onSubmit)}>
-            <FieldGroup>
-              <Controller
-                name="email"
-                control={form.control}
-                render={({ field, fieldState }) => (
-                  <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor="form-login-email">Email</FieldLabel>
-                    <Input
-                      {...field}
-                      id="form-login-email"
-                      aria-invalid={fieldState.invalid}
-                      placeholder="Jhondoe@example.com"
-                      autoComplete="off"
-                      autoFocus
-                      disabled={isPending}
-                    />
-                    {fieldState.invalid && (
-                      <FieldError errors={[fieldState.error]} />
-                    )}
-                  </Field>
-                )}
-              />
-              <Controller
-                name="password"
-                control={form.control}
-                render={({ field, fieldState }) => (
-                  <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor="form-login-password">
-                      Password
-                    </FieldLabel>
-                    <InputGroup>
-                      <InputGroupInput
+      <div className="flex flex-col gap-y-4">
+        <Card className="w-full sm:max-w-md">
+          <CardHeader>
+            <CardTitle>Login </CardTitle>
+            <CardDescription>Help us to Identify you.</CardDescription>
+            <CardAction>
+              <NavLink
+                to="/register"
+                className={cn(buttonVariants({ variant: "link" }))}
+              >
+                Sign Up
+              </NavLink>
+            </CardAction>
+          </CardHeader>
+          <CardContent>
+            <form id="form-login" onSubmit={form.handleSubmit(onSubmit)}>
+              <FieldGroup>
+                <Controller
+                  name="email"
+                  control={form.control}
+                  render={({ field, fieldState }) => (
+                    <Field data-invalid={fieldState.invalid}>
+                      <FieldLabel htmlFor="form-login-email">Email</FieldLabel>
+                      <Input
                         {...field}
-                        id="form-login-password"
-                        placeholder="*****"
+                        id="form-login-email"
                         aria-invalid={fieldState.invalid}
-                        type={showPassword ? "text" : "password"}
+                        placeholder="Jhondoe@example.com"
+                        autoComplete="off"
+                        autoFocus
                         disabled={isPending}
                       />
-                      <InputGroupAddon align="inline-end">
-                        <InputGroupButton
-                          type="button"
-                          variant="ghost"
-                          size="icon-xs"
-                          onClick={() => {
-                            setShowPassword(!showPassword)
-                          }}
-                          aria-label={`Remove email`}
-                        >
-                          <IconEye />
-                        </InputGroupButton>
-                      </InputGroupAddon>
-                    </InputGroup>
-                    {fieldState.invalid && (
-                      <FieldError errors={[fieldState.error]} />
-                    )}
-                  </Field>
-                )}
-              />
-            </FieldGroup>
-          </form>
-        </CardContent>
-        <CardFooter>
-          <Field orientation="horizontal">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => form.reset()}
-              disabled={isPending}
-            >
-              Reset
-            </Button>
-            <Button type="submit" form="form-login" disabled={isPending}>
-              Submit
-            </Button>
-          </Field>
-        </CardFooter>
-      </Card>
+                      {fieldState.invalid && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
+                    </Field>
+                  )}
+                />
+                <Controller
+                  name="password"
+                  control={form.control}
+                  render={({ field, fieldState }) => (
+                    <Field data-invalid={fieldState.invalid}>
+                      <FieldLabel htmlFor="form-login-password">
+                        Password
+                      </FieldLabel>
+                      <InputGroup>
+                        <InputGroupInput
+                          {...field}
+                          id="form-login-password"
+                          placeholder="*****"
+                          aria-invalid={fieldState.invalid}
+                          type={showPassword ? "text" : "password"}
+                          disabled={isPending}
+                        />
+                        <InputGroupAddon align="inline-end">
+                          <InputGroupButton
+                            type="button"
+                            variant="ghost"
+                            size="icon-xs"
+                            onClick={() => {
+                              setShowPassword(!showPassword)
+                            }}
+                            aria-label={`Remove email`}
+                          >
+                            <IconEye />
+                          </InputGroupButton>
+                        </InputGroupAddon>
+                      </InputGroup>
+                      {fieldState.invalid && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
+                    </Field>
+                  )}
+                />
+              </FieldGroup>
+            </form>
+          </CardContent>
+          <CardFooter>
+            <Field orientation="horizontal">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => form.reset()}
+                disabled={isPending}
+              >
+                Reset
+              </Button>
+              <Button type="submit" form="form-login" disabled={isPending}>
+                Submit
+              </Button>
+            </Field>
+          </CardFooter>
+        </Card>
+        <Counter />
+      </div>
     </AuthLayout>
   )
 }
